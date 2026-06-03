@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>沉枫音乐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Microsoft YaHei', sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            position: relative;
+            /* 添加这行 */
+            overflow-x: hidden;
+            /* 添加这行防止水平滚动条 */
+        }
+
+        .background-video {
+            position: fixed;
+            /* 改为fixed定位 */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+            /* 确保在最底层 */
+            opacity: 0.8;
+        }
+
+        /* 顶部导航栏 */
+        .header {
+            background-color: rgba(255, 255, 255, 0);
+            /* 改为半透明背景 */
+            padding: 10px 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: 600;
+            color: #326542ab;
+            display: flex;
+            align-items: center;
+            font-family: '华文新魏', sans-serif;
+        }
+
+
+        /* 顶部搜索框 */
+        .top-search {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 20px;
+            position: relative;
+        }
+
+        .top-search input {
+            width: 100%;
+            padding: 8px 15px;
+            border: 1px solid #382f38;
+            border-radius: 20px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .top-search input:focus {
+            border-color: #03271d;
+            box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.1);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #d36bff79;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            background-color: #52ffff6d;
+        }
+
+        /* 主内容区域 */
+        .main-container {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+        }
+
+        /* 左侧导航菜单 */
+        .nav-menu {
+            width: 300px;
+            background-color: rgb(255 255 255 / 28%);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-right: 20px;
+        }
+
+        .nav-menu ul {
+            list-style: none;
+        }
+
+        .nav-menu li {
+            margin-bottom: 15px;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: #666;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .nav-menu a:hover {
+            color: #ff6b6b;
+        }
+
+        .nav-menu a::before {
+            content: "";
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            display: inline-block;
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+
+        .nav-menu .home::before {
+            content: "🏠";
+        }
+
+        .nav-menu .songs::before {
+            content: "🎵";
+        }
+
+        .nav-menu .favorites::before {
+            content: "❤️";
+        }
+
+        .content {
+            flex: 1;
+            /* 移除position: relative和overflow: hidden */
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgb(0 0 0 / 39%);
+            background-color: rgb(255 255 255 / 29%);
+            /* 添加半透明背景提高可读性 */
+        }
+
+        /* 搜索结果区域 */
+        .search-section {
+            margin-bottom: 20px;
+        }
+
+        .search-section {
+    margin-bottom: 20px;
+    max-height: 665px; /* 设置最大高度 */
+    overflow-y: auto;   /* 垂直滚动 */
+    scrollbar-width: none;   
+}
+
+        /* 歌曲列表 */
+        .song-list {
+            list-style: none;
+        }
+
+        .song-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+
+        .song-item:last-child {
+            border-bottom: none;
+        }
+
+        .song-item:hover {
+            background-color: #f9f9f970;
+        }
+
+        /* 歌曲排名 */
+        .song-rank {
+            width: 30px;
+            font-size: 14px;
+            color: #999;
+            text-align: center;
+            margin-right: 10px;
+        }
+
+        /* 歌曲封面 */
+        .song-cover {
+            width: 40px;
+            height: 40px;
+            border-radius: 4px;
+            object-fit: cover;
+            margin-right: 10px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 歌曲信息 */
+        .song-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .song-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .song-artist {
+            font-size: 12px;
+            color: #6e5f5f;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 操作按钮 */
+        .song-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            color: #ccc;
+            transition: all 0.3s ease;
+            padding: 5px;
+        }
+
+        .action-btn:hover {
+            color: #ff6b6b;
+        }
+
+        /* 底部播放控制栏 */
+        .player {
+            background-color: #ffffff3d;
+            padding: 10px 20px;
+            box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .player-cover {
+            width: 50px;
+            height: 50px;
+            border-radius: 4px;
+            object-fit: cover;
+            margin-right: 15px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .player-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .player-artist {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .player-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+        .download-btn{
+            width: 27px;
+            margin-right: 15px;
+        }
+
+        .control-btn:hover {
+            color: #ff6b6b;
+        }
+
+        .control-btn.play {
+            width: 40px;
+        }
+
+        /* 结果提示 */
+        .no-results,
+        .loading,
+        .results-count {
+            padding: 20px 0;
+            text-align: center;
+            color: #242020;
+            font-size: 14px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+
+            .nav-menu {
+                width: 100%;
+                margin-right: 0;
+                margin-bottom: 20px;
+            }
+
+            .nav-menu ul {
+                display: flex;
+                justify-content: space-around;
+            }
+
+            .nav-menu li {
+                margin-bottom: 0;
+            }
+        }
+        .lyrics-box {
+  white-space: pre-line;   /* 保持换行 */
+  font-size: 18px;
+  line-height: 1.6;
+  color: #333;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-right: 6px;
+scrollbar-width: none;   
+}
+
+.lyrics-box{height:60vh;overflow-y:auto;font-size:15px;line-height:1.8;}
+#lyricsList{list-style:none;margin:0;padding:0;}
+#lyricsList li{padding:4px 8px;color:#0a0a0a;transition:.2s;}
+#lyricsList li.active {
+  font-weight: bolder;
+  transform: scale(1.18);        /* 放大 1.18 倍 */
+  transform-origin: left center; /* 以左侧为中心放大，防止左右晃动 */
+  transition: transform .25s ease;
+font-size: 20px; 
+}
+.progress-wrap{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex:1;
+  max-width:500px;
+  margin:0 20px;
+  color:#0e0e0e;
+  font-size:15px;
+}
+.progress-bar{
+  flex:1;
+  height:4px;
+  background:#ddd;
+  border-radius:2px;
+  position:relative;
+  cursor:pointer;
+}
+.progress-fill{
+  height:100%;
+  background:#6bffbad9;
+  border-radius:2px;
+  width:0%;
+}
+.progress-dot{
+  position:absolute;
+  top:50%;
+  left:0%;
+  transform:translate(-50%,-50%);
+  width:10px;
+  height:10px;
+  background:#8dcf6e;
+  border-radius:50%;
+  box-shadow:0 0 2px rgba(0,0,0,.2);
+}
+    </style>
+</head>
+
+<body>
+    <video autoplay muted loop class="background-video">
+        <source src="./image/15.mp4" type="video/mp4">
+    </video>
+
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="logo">沉枫音乐</div>
+        <div class="top-search">
+            <div style="display: flex; flex-direction: row;">
+                <img src="./image/cai.gif" alt="坤" style="width: 70px;">
+                <input type="text" id="searchInput" placeholder="请输入歌曲名称" style="background-color: rgba(255, 255, 255, 0)">
+                <button id="searchButton" class="search-btn">搜索</button>
+            </div>
+        </div>
+        <div class="user-info"></div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <div class="main-container">
+        
+        <!-- 左侧导航菜单 -->
+        <nav class="nav-menu">
+            <h3 style="margin:0 0 10px 0;font-size:20px;color:#0e0d0d;" id="title_song"></h3>
+            <div id="lyricsBox" class="lyrics-box">
+                <ul id="lyricsList"></ul>
+            </div>
+        </nav>
+
+        <!-- 内容区域 -->
+        <div class="content">
+            <!-- 搜索结果 -->
+            <section class="search-section">
+                <h2>搜索结果</h2>
+                <div id="searchResults">
+                    <!-- 搜索结果将在这里显示 -->
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <audio id="audioPlayer" preload="auto"></audio>
+    <!-- 底部播放控制栏 -->
+    <footer class="player">
+        <div class="player-info">
+            <img src="" alt="当前播放" class="player-cover" id="currentCover">
+            <div>
+                <div class="player-title" id="currentTitle">暂无播放</div>
+                <div class="player-artist" id="currentArtist"></div>
+            </div>
+        </div>
+
+        <!-- 进度条区域 -->
+        <div class="progress-wrap">
+            <span id="curTime">0:00</span>
+            <div class="progress-bar" id="progressBar">
+                <div class="progress-fill" id="progressFill"></div>
+                <div class="progress-dot" id="progressDot"></div>
+            </div>
+            <span id="totalTime">0:00</span>
+        </div>
+
+        <div class="player-controls">
+            
+            <img src="./image/play.png" alt="播放" class="control-btn play" id="playButton">
+            
+        </div>
+    </footer>
+    <script src="search.js"></script>
+</body>
+
+</html>
